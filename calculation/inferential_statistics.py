@@ -24,10 +24,19 @@ def inf_statistics(df):
     # -------------------------
     # 1. Confidence Interval for MonthlyCharges Mean
     # -------------------------
-    mean_mc = df['MonthlyCharges'].mean()
-    std_mc = df['MonthlyCharges'].std()
-    ci_95 = stats.t.ppf(0.975, df=n-1) * (std_mc / np.sqrt(n))
-    print(f"95% CI for MonthlyCharges mean: ({mean_mc - ci_95:.2f}, {mean_mc + ci_95:.2f})")
+    mc = df[df['Churn']=='Yes']['MonthlyCharges']
+    mean_mc = mc.mean()
+    std_mc = mc.std()
+    n = len(mc)
+    #z crit value for 95% CI
+    z_crit = stats.norm.ppf(0.975)#, df=n-1) * (std_mc / np.sqrt(n))
+    # margin of error
+    moe = z_crit * (std_mc/np.sqrt(n))
+    # CI
+    lower = mean_mc - moe
+    upper = mean_mc + moe
+
+    print(f"95% CI for MonthlyCharges of Churn customer mean: ({lower:.2f}, {upper:.2f})")
 
     # -------------------------
     # 2. Confidence Interval for Churn Proportion
@@ -36,6 +45,7 @@ def inf_statistics(df):
     z = stats.norm.ppf(0.975)
     margin_error = z * np.sqrt(p_churn*(1-p_churn)/n)
     print(f"95% CI for Churn proportion: ({p_churn - margin_error:.2f}, {p_churn + margin_error:.2f})\n")
+
 
     # -------------------------
     # 3. Two-sample t-test: MonthlyCharges vs Churn
@@ -50,6 +60,7 @@ def inf_statistics(df):
     else:
         print("No significant difference in MonthlyCharges between churned and non-churned customers.\n")
 
+
     # -------------------------
     # 4. Chi-square test: Contract vs Churn
     # -------------------------
@@ -61,6 +72,7 @@ def inf_statistics(df):
         print("Contract type is significantly associated with Churn.\n")
     else:
         print("No significant association between Contract type and Churn.\n")
+
 
     # -------------------------
     # 5. One-way ANOVA: MonthlyCharges vs Contract
@@ -75,12 +87,5 @@ def inf_statistics(df):
     else:
         print("No significant difference in MonthlyCharges across contract types.\n")
 
-    # -------------------------
-    # 6. Two-way ANOVA: MonthlyCharges vs Contract & SeniorCitizen
-    # -------------------------
-    model = ols('MonthlyCharges ~ C(Contract) + C(SeniorCitizen) + C(Contract):C(SeniorCitizen)', data=df).fit()
-    anova_table = sm.stats.anova_lm(model, typ=2)
-    print("----- Two-way ANOVA: MonthlyCharges by Contract & SeniorCitizen -----")
-    print(anova_table, "\n")
-
     print("Inferential statistics analysis completed successfully!")
+    
